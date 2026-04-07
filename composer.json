@@ -1,0 +1,30 @@
+{
+    "name": "danlapteacru/ai-editor-assistant",
+    "description": "AI assistant sidebar for the WordPress Gutenberg editor",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "10up/wp_mock": "^1.0",
+        "phpunit/phpunit": "^9.6|^10.0",
+        "wp-coding-standards/wpcs": "^3.0",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DanLapteacru\\AiEditorAssistant\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DanLapteacru\\AiEditorAssistant\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}
