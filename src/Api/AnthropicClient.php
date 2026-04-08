@@ -6,81 +6,84 @@ namespace DanLapteacru\AiEditorAssistant\Api;
 
 use WP_Error;
 
-class AnthropicClient
-{
-    private const API_URL = 'https://api.anthropic.com/v1/messages';
-    private const API_VERSION = '2023-06-01';
-    private const TIMEOUT = 30;
+class AnthropicClient {
 
-    private string $apiKey;
-    private string $model;
-    private int $maxTokens;
+	private const API_URL     = 'https://api.anthropic.com/v1/messages';
+	private const API_VERSION = '2023-06-01';
+	private const TIMEOUT     = 30;
 
-    public function __construct(string $apiKey, string $model = 'claude-sonnet-4-6', int $maxTokens = 2000)
-    {
-        $this->apiKey = $apiKey;
-        $this->model = $model;
-        $this->maxTokens = $maxTokens;
-    }
+	private string $apiKey;
+	private string $model;
+	private int $maxTokens;
 
-    /**
-     * Send a message to the Anthropic API.
-     *
-     * @param string $system   System prompt.
-     * @param array  $messages Messages array.
-     *
-     * @return array{content: string, input_tokens: int, output_tokens: int}|WP_Error
-     */
-    public function sendMessage(string $system, array $messages): array|WP_Error
-    {
-        $body = wp_json_encode([
-            'model'      => $this->model,
-            'max_tokens' => $this->maxTokens,
-            'system'     => $system,
-            'messages'   => $messages,
-        ]);
+	public function __construct( string $apiKey, string $model = 'claude-sonnet-4-6', int $maxTokens = 2000 ) {
+		$this->apiKey    = $apiKey;
+		$this->model     = $model;
+		$this->maxTokens = $maxTokens;
+	}
 
-        if ($body === false) {
-            return new WP_Error(
-                'ai_assistant_encode_error',
-                __('Failed to encode request body.', 'ai-editor-assistant')
-            );
-        }
+	/**
+	 * Send a message to the Anthropic API.
+	 *
+	 * @param string $system   System prompt.
+	 * @param array  $messages Messages array.
+	 *
+	 * @return array{content: string, input_tokens: int, output_tokens: int}|WP_Error
+	 */
+	public function sendMessage( string $system, array $messages ): array|WP_Error {
+		$body = wp_json_encode(
+			array(
+				'model'      => $this->model,
+				'max_tokens' => $this->maxTokens,
+				'system'     => $system,
+				'messages'   => $messages,
+			)
+		);
 
-        $response = wp_remote_post(self::API_URL, [
-            'timeout' => self::TIMEOUT,
-            'headers' => [
-                'Content-Type'     => 'application/json',
-                'x-api-key'        => $this->apiKey,
-                'anthropic-version' => self::API_VERSION,
-            ],
-            'body'    => $body,
-        ]);
+		if ( $body === false ) {
+			return new WP_Error(
+				'ai_assistant_encode_error',
+				__( 'Failed to encode request body.', 'ai-editor-assistant' )
+			);
+		}
 
-        if (is_wp_error($response)) {
-            return new WP_Error(
-                'ai_assistant_request_failed',
-                __('Failed to connect to AI service.', 'ai-editor-assistant')
-            );
-        }
+		$response = wp_remote_post(
+			self::API_URL,
+			array(
+				'timeout' => self::TIMEOUT,
+				'headers' => array(
+					'Content-Type'      => 'application/json',
+					'x-api-key'         => $this->apiKey,
+					'anthropic-version' => self::API_VERSION,
+				),
+				'body'    => $body,
+			)
+		);
 
-        $code = wp_remote_retrieve_response_code($response);
-        $responseBody = wp_remote_retrieve_body($response);
-        $data = json_decode($responseBody, true);
+		if ( is_wp_error( $response ) ) {
+			return new WP_Error(
+				'ai_assistant_request_failed',
+				__( 'Failed to connect to AI service.', 'ai-editor-assistant' )
+			);
+		}
 
-        if ($code !== 200 || ! is_array($data)) {
-            $message = $data['error']['message'] ?? __('Unknown API error.', 'ai-editor-assistant');
-            return new WP_Error('ai_assistant_api_error', $message);
-        }
+		$code         = wp_remote_retrieve_response_code( $response );
+		$responseBody = wp_remote_retrieve_body( $response );
+		$data         = json_decode( $responseBody, true );
 
-        $content = $data['content'][0]['text'] ?? '';
-        $inputTokens = $data['usage']['input_tokens'] ?? 0;
-        $outputTokens = $data['usage']['output_tokens'] ?? 0;
+		if ( $code !== 200 || ! is_array( $data ) ) {
+			$message = $data['error']['message'] ?? __( 'Unknown API error.', 'ai-editor-assistant' );
+			return new WP_Error( 'ai_assistant_api_error', $message );
+		}
 
-        return [
-            'content'       => $content,
-            'input_tokens'  => (int) $inputTokens,
-            'output_tokens' => (int) $outputTokens,
-        ];
-    }
+		$content      = $data['content'][0]['text'] ?? '';
+		$inputTokens  = $data['usage']['input_tokens'] ?? 0;
+		$outputTokens = $data['usage']['output_tokens'] ?? 0;
+
+		return array(
+			'content'       => $content,
+			'input_tokens'  => (int) $inputTokens,
+			'output_tokens' => (int) $outputTokens,
+		);
+	}
 }

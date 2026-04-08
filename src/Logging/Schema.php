@@ -4,22 +4,20 @@ declare(strict_types=1);
 
 namespace DanLapteacru\AiEditorAssistant\Logging;
 
-class Schema
-{
-    public static function getTableName(): string
-    {
-        global $wpdb;
-        return $wpdb->prefix . 'ai_assistant_usage_log';
-    }
+class Schema {
 
-    public static function create(): void
-    {
-        global $wpdb;
+	public static function getTableName(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'ai_assistant_usage_log';
+	}
 
-        $table = self::getTableName();
-        $charset = $wpdb->get_charset_collate();
+	public static function create(): void {
+		global $wpdb;
 
-        $sql = "CREATE TABLE {$table} (
+		$table   = self::getTableName();
+		$charset = $wpdb->get_charset_collate();
+
+		$sql = "CREATE TABLE {$table} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             user_id bigint(20) unsigned NOT NULL,
             action varchar(50) NOT NULL,
@@ -32,7 +30,7 @@ class Schema
             KEY created_at (created_at)
         ) {$charset};";
 
-        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta($sql);
-    }
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
 }

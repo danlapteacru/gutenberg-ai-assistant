@@ -10,70 +10,65 @@ use DanLapteacru\AiEditorAssistant\Rest\AssistantController;
 use DanLapteacru\AiEditorAssistant\Security\KeyResolver;
 use DanLapteacru\AiEditorAssistant\Security\RateLimiter;
 
-class Plugin
-{
-    private static ?self $instance = null;
+class Plugin {
 
-    public static function getInstance(): self
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+	private static ?self $instance = null;
 
-    private function __construct()
-    {
-    }
+	public static function getInstance(): self {
+		if ( self::$instance === null ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-    public function boot(): void
-    {
-        add_action('rest_api_init', [$this, 'registerRestRoutes']);
-        add_action('enqueue_block_editor_assets', [$this, 'enqueueEditorAssets']);
+	private function __construct() {
+	}
 
-        if (is_admin()) {
-            (new Admin\SettingsPage())->register();
-            (new Admin\UsageLogPage())->register();
-        }
-    }
+	public function boot(): void {
+		add_action( 'rest_api_init', array( $this, 'registerRestRoutes' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueueEditorAssets' ) );
 
-    public function registerRestRoutes(): void
-    {
-        $rateLimit = (int) get_option('ai_editor_assistant_rate_limit', 30);
+		if ( is_admin() ) {
+			( new Admin\SettingsPage() )->register();
+			( new Admin\UsageLogPage() )->register();
+		}
+	}
 
-        $controller = new AssistantController(
-            new KeyResolver(),
-            new RateLimiter($rateLimit),
-            new PromptBuilder(),
-            new UsageLogger(),
-        );
+	public function registerRestRoutes(): void {
+		$rateLimit = (int) get_option( 'ai_editor_assistant_rate_limit', 30 );
 
-        $controller->register();
-    }
+		$controller = new AssistantController(
+			new KeyResolver(),
+			new RateLimiter( $rateLimit ),
+			new PromptBuilder(),
+			new UsageLogger(),
+		);
 
-    public function enqueueEditorAssets(): void
-    {
-        $assetFile = AI_EDITOR_ASSISTANT_DIR . 'assets/build/index.asset.php';
+		$controller->register();
+	}
 
-        if (! file_exists($assetFile)) {
-            return;
-        }
+	public function enqueueEditorAssets(): void {
+		$assetFile = AI_EDITOR_ASSISTANT_DIR . 'assets/build/index.asset.php';
 
-        $asset = require $assetFile;
+		if ( ! file_exists( $assetFile ) ) {
+			return;
+		}
 
-        wp_enqueue_script(
-            'ai-editor-assistant',
-            AI_EDITOR_ASSISTANT_URL . 'assets/build/index.js',
-            $asset['dependencies'],
-            $asset['version'],
-            true
-        );
+		$asset = require $assetFile;
 
-        wp_enqueue_style(
-            'ai-editor-assistant',
-            AI_EDITOR_ASSISTANT_URL . 'assets/build/style-index.css',
-            [],
-            $asset['version']
-        );
-    }
+		wp_enqueue_script(
+			'ai-editor-assistant',
+			AI_EDITOR_ASSISTANT_URL . 'assets/build/index.js',
+			$asset['dependencies'],
+			$asset['version'],
+			true
+		);
+
+		wp_enqueue_style(
+			'ai-editor-assistant',
+			AI_EDITOR_ASSISTANT_URL . 'assets/build/style-index.css',
+			array(),
+			$asset['version']
+		);
+	}
 }
