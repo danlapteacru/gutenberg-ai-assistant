@@ -71,7 +71,7 @@ class Plugin
 
         wp_enqueue_style(
             'ai-editor-assistant',
-            AI_EDITOR_ASSISTANT_URL . 'assets/build/index.css',
+            AI_EDITOR_ASSISTANT_URL . 'assets/build/style-index.css',
             [],
             $asset['version']
         );

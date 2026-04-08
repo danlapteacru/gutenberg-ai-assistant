@@ -1,0 +1,57 @@
+.ai-assistant-action-panel {
+    .ai-assistant-run-button {
+        width: 100%;
+        justify-content: center;
+        margin-top: 16px;
+    }
+}
+
+.ai-assistant-result-preview {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f0f0f0;
+    border-radius: 4px;
+
+    h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .ai-assistant-result-text {
+        white-space: pre-wrap;
+        margin-bottom: 12px;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 2px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .ai-assistant-result-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+.ai-assistant-usage-meter {
+    .ai-assistant-usage-label {
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .ai-assistant-usage-bar {
+        height: 8px;
+        background: #ddd;
+        border-radius: 4px;
+        overflow: hidden;
+
+        .ai-assistant-usage-bar-fill {
+            height: 100%;
+            background: #007cba;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    }
+}
