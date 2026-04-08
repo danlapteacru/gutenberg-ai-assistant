@@ -30,6 +30,11 @@ class Plugin
     {
         add_action('rest_api_init', [$this, 'registerRestRoutes']);
         add_action('enqueue_block_editor_assets', [$this, 'enqueueEditorAssets']);
+
+        if (is_admin()) {
+            (new Admin\SettingsPage())->register();
+            (new Admin\UsageLogPage())->register();
+        }
     }
 
     public function registerRestRoutes(): void
